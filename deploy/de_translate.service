@@ -1,0 +1,23 @@
+# Keeps "de_translate watch" running, also after a restart.
+#
+# 1. Replace YOUR_USER and YOUR_FOLDER (the full path of the folder with the program).
+# 2. Install it:
+#      sudo cp de_translate.service /etc/systemd/system/
+#      sudo systemctl enable --now de_translate
+# 3. See what it does:
+#      journalctl -u de_translate -f
+
+[Unit]
+Description=de_translate - CS2 map translator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=YOUR_USER
+WorkingDirectory=YOUR_FOLDER
+ExecStart=YOUR_FOLDER/de_translate watch
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

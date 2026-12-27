@@ -1,0 +1,9 @@
+{
+  "WatchFolder": "PATH_TO_VPK_FOLDER",
+  "OutputFolder": "PATH_TO_OUTPUT_FOLDER",
+  "Language": "es",
+  "Translator": "gemini",
+  "Model": "",
+  "Format": "stripper",
+  "MaxCharactersPerDay": 50000
+}

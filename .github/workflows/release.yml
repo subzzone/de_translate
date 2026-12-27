@@ -1,0 +1,124 @@
+# Pushing a tag like v1.0.0 tests the program, builds it and publishes the downloads
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            runtime: linux-x64
+          - os: windows-latest
+            runtime: win-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Build
+        run: >
+          dotnet publish de_translate/de_translate.csproj
+          -c Release
+          -r ${{ matrix.runtime }}
+          --self-contained
+          -p:PublishSingleFile=true
+          -p:InvariantGlobalization=true
+          -p:DebugType=none
+          -p:Version="${GITHUB_REF_NAME#v}"
+          -o de_translate-${{ matrix.runtime }}
+
+      - name: Add the examples and licenses
+        run: |
+          rm -f de_translate-${{ matrix.runtime }}/*.pdb
+          cp de_translate/config_example.json de_translate/.env_example \
+            LICENSE THIRD-PARTY-NOTICES.txt de_translate-${{ matrix.runtime }}/
+
+      - name: Check that it starts
+        run: ./de_translate-${{ matrix.runtime }}/de_translate --version
+
+      - name: Pack for Linux
+        if: runner.os == 'Linux'
+        run: |
+          cp deploy/de_translate.service de_translate-linux-x64/
+          tar -czf de_translate-linux-x64.tar.gz de_translate-linux-x64
+
+      - name: Pack for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path de_translate-win-x64 -DestinationPath de_translate-win-x64.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.runtime }}
+          path: |
+            de_translate-*.tar.gz
+            de_translate-*.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+
+      # A fixed text and the changes in the program since the previous version
+      - name: Write the notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          changes=$(git log --no-merges --reverse --format='- %s' "${previous:+$previous..}$GITHUB_REF_NAME" \
+            -- . ':!README.md' ':!docs' ':!.github')
+          {
+            echo "**de_translate** translates the texts inside Counter-Strike 2 community maps (chat, signs and hints) and writes the rules for [StripperCS2](https://github.com/Source2ZE/StripperCS2)."
+            echo
+            echo "## What's new"
+            echo
+            echo "${changes:-- Small improvements}"
+            echo
+            echo "## Download"
+            echo
+            echo "| System | File |"
+            echo "|---|---|"
+            echo "| Windows | \`de_translate-win-x64.zip\` |"
+            echo "| Linux | \`de_translate-linux-x64.tar.gz\` |"
+            echo
+            echo "It runs without installing .NET. See [Getting started](https://github.com/$GITHUB_REPOSITORY#getting-started)."
+          } > notes.md
+          cat notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

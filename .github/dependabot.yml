@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-updates:
+        update-types: [minor, patch]
+    ignore:
+      # Its final version changes how commands are written, so it needs a manual update
+      - dependency-name: System.CommandLine
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
