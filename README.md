@@ -4,7 +4,7 @@
 
 **Translate the texts inside Counter-Strike 2 community maps, without touching the maps.**
 
-[![Tests: GitHub Actions](https://img.shields.io/badge/Tests-GitHub_Actions-a9c867?style=for-the-badge&labelColor=3a4632&color=a9c867&logo=githubactions&logoColor=white)](https://github.com/subzzone/de_translate/actions/workflows/tests.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/subzzone/de_translate/tests.yml?branch=master&style=for-the-badge&label=Tests&labelColor=3a4632&logo=githubactions&logoColor=white)](https://github.com/subzzone/de_translate/actions/workflows/tests.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-a9c867?style=for-the-badge&labelColor=3a4632&color=a9c867&logo=dotnet&logoColor=white)
 ![Platform: Windows and Linux](https://img.shields.io/badge/Platform-Windows_%7C_Linux-c8641a?style=for-the-badge&labelColor=3a4632&color=c8641a&logo=linux&logoColor=white)
 ![Output: StripperCS2](https://img.shields.io/badge/Output-StripperCS2-c8641a?style=for-the-badge&labelColor=3a4632&color=c8641a&logo=counterstrike&logoColor=white)
